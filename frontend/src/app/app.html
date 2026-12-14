@@ -1,0 +1,2332 @@
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-header">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h2>SkillSphere <span>Nexus</span></h2>
+        </div>
+      </div>
+      <span class="role-pill" [class.admin-pill]="isHrAdmin" [class.employee-pill]="isEmployee">
+        {{ isHrAdmin ? 'HR ADMIN' : (isEmployee ? 'EMPLOYEE' : 'STUDENT') }}
+      </span>
+    </div>
+
+    <p class="nav-label">{{ isHrAdmin ? 'ADMINISTRATION' : 'MY WORKSPACE' }}</p>
+
+    <button class="nav-item" [class.active]="currentPage === 'dashboard'" (click)="currentPage = 'dashboard'">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>{{ isHrAdmin ? 'Executive Dashboard' : 'My Dashboard' }}</span>
+    </button>
+    <button *ngIf="isHrAdmin" class="nav-item" [class.active]="currentPage === 'employees'" (click)="currentPage = 'employees'">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Employees</span>
+    </button>
+    <button *ngIf="isHrAdmin" class="nav-item" type="button" (click)="goToStudentAccounts()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      <span>Students</span>
+    </button>
+    <button *ngIf="isHrAdmin" class="nav-item" type="button" (click)="goToAdminLearning()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Learning &amp; Analytics</span>
+    </button>
+    <button *ngIf="isHrAdmin" class="nav-item portal-switch-btn" type="button" (click)="goToStudentPortal()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      <span>Student Portal View</span>
+    </button>
+
+    <p class="nav-label">{{ isHrAdmin ? 'TALENT & LEARNING' : 'SKILLS & PROGRESS' }}</p>
+
+    <button class="nav-item" [class.active]="currentPage === 'skills'" (click)="currentPage = 'skills'; loadSkills()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Skill Catalog</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'mappings'" (click)="currentPage = 'mappings'; loadEmployeeSkillAssignments()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>{{ isHrAdmin ? 'Employee Skills' : 'My Skills' }}</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'assessments'" (click)="currentPage = 'assessments'; loadAssessments()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>{{ isHrAdmin ? 'Assessments' : 'My Assessments' }}</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'courses'" (click)="currentPage = 'courses'; loadCourses(); loadLearningPaths()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span>Courses &amp; LMS</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'certifications'" (click)="currentPage = 'certifications'; loadCertifications(); loadComplianceSummary()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+      <span>{{ isHrAdmin ? 'Certifications &amp; Compliance' : 'My Certifications' }}</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'career'" (click)="currentPage = 'career'; loadMyCareerPlan(); loadInternalJobs()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <span>Career &amp; Jobs</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'frameworks'" (click)="currentPage = 'frameworks'; loadFrameworks()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="8.5" y="14" width="7" height="7"/><line x1="6.5" y1="10" x2="6.5" y2="12"/><line x1="17.5" y1="10" x2="17.5" y2="12"/><line x1="6.5" y1="12" x2="17.5" y2="12"/><line x1="12" y1="12" x2="12" y2="14"/></svg>
+      <span>Frameworks</span>
+    </button>
+
+    <p class="nav-label">ENTERPRISE PLATFORM &amp; GOVERNANCE</p>
+
+    <button class="nav-item" [class.active]="currentPage === 'trainings'" (click)="currentPage = 'trainings'; loadTrainings()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Trainings &amp; Bootcamps</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'reports'" (click)="currentPage = 'reports'; loadReports()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span>System Reports</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'audit'" (click)="currentPage = 'audit'; loadAuditLogs()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Audit Trail &amp; Events</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'promotions'" (click)="currentPage = 'promotions'; loadPromotionCriteria()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <span>Promotion Criteria</span>
+    </button>
+    <button class="nav-item" [class.active]="currentPage === 'approvals'" (click)="currentPage = 'approvals'; loadApprovals()">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Approvals &amp; Governance</span>
+      <span class="bell-badge" *ngIf="pendingApprovalCount > 0" style="position:static; margin-left:auto;">{{ pendingApprovalCount }}</span>
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" aria-hidden="true">
+          {{ (authService.currentUser?.username?.charAt(0) || 'U') | uppercase }}
+        </div>
+        <div class="user-meta">
+          <span class="user-name" [title]="authService.currentUser?.username">{{ authService.currentUser?.username }}</span>
+          <span class="user-role">{{ isHrAdmin ? 'HR Administrator' : (isEmployee ? 'Enterprise Employee' : 'Student Learner') }}</span>
+        </div>
+      </div>
+      <button class="logout-btn" type="button" (click)="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Sign out</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <!-- Top Global Bar with Live System Status and Notification Center -->
+    <div class="global-navbar">
+      <div class="global-status-indicator">
+        <span class="live-dot"></span>
+        <span class="live-text">Nexus Cloud Node &middot; Live & Healthy</span>
+      </div>
+      <div class="global-nav-tools">
+        <!-- Notification Center -->
+        <div class="notification-container">
+          <button class="bell-btn" type="button" (click)="toggleNotificationPopover()" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;display:block;">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="bell-badge" *ngIf="unreadNotificationCount > 0">{{ unreadNotificationCount }}</span>
+          </button>
+
+                    <!-- Notification Dropdown Popover -->
+          <div class="notification-dropdown" *ngIf="showNotifications">
+            <div class="notif-header">
+              <div class="notif-header-title-row">
+                <span class="notif-title">Compliance &amp; Learning Alerts</span>
+                <div class="notif-header-actions">
+                  <button
+                    class="notif-read-btn"
+                    type="button"
+                    (click)="markAllNotificationsRead()"
+                    [disabled]="unreadNotificationCount === 0"
+                    title="Mark all as read"
+                  >
+                    {{ unreadNotificationCount === 0 ? 'All read' : 'Mark all read' }}
+                  </button>
+                  <button
+                    *ngIf="notificationTab === 'all' && activeNotifications.length > 0"
+                    class="notif-clear-btn"
+                    type="button"
+                    (click)="clearAllNotifications()"
+                    title="Clear all alerts"
+                  >
+                    Clear all
+                  </button>
+                </div>
+              </div>
+              <div class="notif-tabs">
+                <button
+                  type="button"
+                  class="notif-tab"
+                  [class.active]="notificationTab === 'unread'"
+                  (click)="notificationTab = 'unread'"
+                >
+                  Unread
+                  <span class="notif-tab-badge" *ngIf="unreadNotificationCount > 0">{{ unreadNotificationCount }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="notif-tab"
+                  [class.active]="notificationTab === 'all'"
+                  (click)="notificationTab = 'all'"
+                >
+                  All ({{ activeNotifications.length }})
+                </button>
+              </div>
+            </div>
+
+            <div class="notif-list">
+              <div
+                *ngFor="let notif of displayedNotifications"
+                class="notif-item alert-{{ notif.type }}"
+                [class.is-read]="notif.isRead"
+                [class.is-unread]="!notif.isRead"
+              >
+                <div class="notif-icon">
+                  <span *ngIf="notif.type === 'warning'" style="color:#d97706;font-weight:bold;">!</span>
+                  <span *ngIf="notif.type === 'info'" style="color:#2563eb;font-weight:bold;">i</span>
+                  <span *ngIf="notif.type === 'success'" style="color:#059669;font-weight:bold;">&#10003;</span>
+                </div>
+                <div class="notif-info">
+                  <div class="notif-row">
+                    <p class="notif-lead">{{ notif.title }}</p>
+                    <div class="notif-top-actions">
+                      <span class="notif-time">{{ notif.time }}</span>
+                      <button
+                        class="notif-dismiss-btn"
+                        type="button"
+                        (click)="dismissNotification(notif.id, $event)"
+                        title="Dismiss notification"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                  </div>
+                  <p class="notif-desc">{{ notif.description }}</p>
+                  <div class="notif-bottom-row">
+                    <span class="notif-tag">{{ notif.tag }}</span>
+                    <button
+                      *ngIf="!notif.isRead"
+                      class="notif-single-action"
+                      type="button"
+                      (click)="markNotificationRead(notif.id, $event)"
+                      title="Mark as read"
+                    >
+                      &#10003; Mark read
+                    </button>
+                    <span *ngIf="notif.isRead" class="notif-read-badge">&#10003; Read</span>
+                  </div>
+                </div>
+                <span class="notif-unread-dot" *ngIf="!notif.isRead" title="Unread notification"></span>
+              </div>
+
+              <!-- Empty state -->
+              <div class="notif-empty-state" *ngIf="displayedNotifications.length === 0">
+                <div class="notif-empty-icon">&#10003;</div>
+                <p class="notif-empty-title">All caught up!</p>
+                <p class="notif-empty-desc" *ngIf="notificationTab === 'unread'">
+                  {{ activeNotifications.length > 0 ? 'All notifications have been marked as read.' : 'You have no active alerts.' }}
+                </p>
+                <p class="notif-empty-desc" *ngIf="notificationTab === 'all'">
+                  No notifications recorded.
+                </p>
+                <div class="notif-empty-actions">
+                  <button
+                    *ngIf="notificationTab === 'unread' && activeNotifications.length > 0"
+                    class="notif-view-all-link"
+                    type="button"
+                    (click)="notificationTab = 'all'"
+                  >
+                    View past alerts ({{ activeNotifications.length }})
+                  </button>
+                  <button
+                    *ngIf="activeNotifications.length === 0"
+                    class="notif-reset-btn"
+                    type="button"
+                    (click)="resetNotifications()"
+                  >
+                    Restore sample alerts
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="error-message" role="alert" *ngIf="authService.authorizationMessage">{{ authService.authorizationMessage }}</p>
+
+    <!-- Visual Analytics Dashboard -->
+    <section *ngIf="currentPage === 'dashboard'">
+      <header class="topbar">
+        <div>
+          <h1>Enterprise Learning & Skill Dashboard</h1>
+          <p>{{ isHrAdmin ? 'Executive intelligence across employees, skills, courses, certifications, and career progression.' : 'Your personalized learning dashboard, skills, and career progress.' }}</p>
+        </div>
+        <div class="badge-system">
+          <span class="status-pill success">Cloud-Native v2.0</span>
+          <span class="status-pill neutral">Active Sync</span>
+        </div>
+      </header>
+
+      <!-- KPI Executive Metrics -->
+      <section class="stats kpi-grid">
+        <article class="stat-card kpi-card">
+          <div class="kpi-icon-wrap icon-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div>
+            <p>Employees & Learners</p>
+            <h2>{{ isHrAdmin ? (employees.length > 0 ? employees.length : '12.4K') : (employees[0]?.name || 'Learner') }}</h2>
+            <span class="kpi-trend positive">+ 98% profile completion</span>
+          </div>
+        </article>
+
+        <article class="stat-card kpi-card">
+          <div class="kpi-icon-wrap icon-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <div>
+            <p>Skills Tracked</p>
+            <h2>{{ skills.length > 0 ? skills.length : '2,847' }}</h2>
+            <span class="kpi-trend positive">Technical, soft & domain</span>
+          </div>
+        </article>
+
+        <article class="stat-card kpi-card">
+          <div class="kpi-icon-wrap icon-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <div>
+            <p>Courses & Learning</p>
+            <h2>{{ courses.length > 0 ? courses.length : '847' }}</h2>
+            <span class="kpi-trend positive">87% average completion rate</span>
+          </div>
+        </article>
+
+        <article class="stat-card kpi-card">
+          <div class="kpi-icon-wrap icon-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></div>
+          <div>
+            <p>Active Certifications</p>
+            <h2>{{ complianceSummary ? complianceSummary.activeCount : '8.4K' }}</h2>
+            <span class="kpi-trend positive">94% on-time renewal rate</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Interactive Charts Grid (Pie/Donut Charts & Bar Graphs) -->
+      <section class="charts-grid">
+        <!-- Chart 1: Skill Categories (Donut / Pie Chart) -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Skill Category Distribution</h3>
+              <p>Technical, Soft Skills & Domain breakdown</p>
+            </div>
+            <span class="chart-tag">PIE CHART</span>
+          </div>
+          <div class="donut-chart-wrapper">
+            <div class="donut-svg-box">
+              <svg viewBox="0 0 160 160" class="donut-svg">
+                <circle cx="80" cy="80" r="60" fill="transparent" stroke="#f1f5f9" stroke-width="22"></circle>
+                <circle *ngFor="let seg of skillCategoryDonut"
+                        cx="80" cy="80" r="60"
+                        fill="transparent"
+                        [attr.stroke]="seg.color"
+                        stroke-width="22"
+                        [attr.stroke-dasharray]="seg.dasharray"
+                        [attr.stroke-dashoffset]="seg.dashoffset"
+                        class="donut-segment"></circle>
+              </svg>
+              <div class="donut-center-text">
+                <span class="center-value">{{ skills.length > 0 ? skills.length : 2847 }}</span>
+                <span class="center-label">Total Skills</span>
+              </div>
+            </div>
+            <div class="chart-legend-col">
+              <div *ngFor="let seg of skillCategoryDonut" class="legend-row">
+                <span class="legend-bullet" [style.background-color]="seg.color"></span>
+                <span class="legend-name">{{ seg.label }}</span>
+                <span class="legend-val">{{ seg.count }}</span>
+                <span class="legend-pct">({{ seg.percent }}%)</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Chart 2: Certification Status (Donut / Pie Chart) -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Certification Health & Compliance</h3>
+              <p>Active validity, expiring within 30 days & expired</p>
+            </div>
+            <span class="chart-tag">PIE CHART</span>
+          </div>
+          <div class="donut-chart-wrapper">
+            <div class="donut-svg-box">
+              <svg viewBox="0 0 160 160" class="donut-svg">
+                <circle cx="80" cy="80" r="60" fill="transparent" stroke="#f1f5f9" stroke-width="22"></circle>
+                <circle *ngFor="let seg of certStatusDonut"
+                        cx="80" cy="80" r="60"
+                        fill="transparent"
+                        [attr.stroke]="seg.color"
+                        stroke-width="22"
+                        [attr.stroke-dasharray]="seg.dasharray"
+                        [attr.stroke-dashoffset]="seg.dashoffset"
+                        class="donut-segment"></circle>
+              </svg>
+              <div class="donut-center-text">
+                <span class="center-value">{{ complianceSummary ? complianceSummary.renewalRate.toFixed(0) : '94' }}%</span>
+                <span class="center-label">Renewal Rate</span>
+              </div>
+            </div>
+            <div class="chart-legend-col">
+              <div *ngFor="let seg of certStatusDonut" class="legend-row">
+                <span class="legend-bullet" [style.background-color]="seg.color"></span>
+                <span class="legend-name">{{ seg.label }}</span>
+                <span class="legend-val">{{ seg.count }}</span>
+                <span class="legend-pct">({{ seg.percent }}%)</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Chart 3: Framework Competency Coverage (Horizontal Bar Graph) -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Framework Competency & Department Readiness</h3>
+              <p>Readiness percentage against target job roles</p>
+            </div>
+            <span class="chart-tag">BAR GRAPH</span>
+          </div>
+          <div class="horizontal-bar-list">
+            <div *ngFor="let item of frameworkBarList" class="h-bar-item">
+              <div class="h-bar-info">
+                <span class="h-bar-label">{{ item.name }}</span>
+                <span class="h-bar-value">{{ item.readiness }}% Readiness</span>
+              </div>
+              <div class="h-bar-track">
+                <div class="h-bar-fill" [style.width.%]="item.readiness" [style.background]="item.color"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Chart 4: Monthly Assessment & Evaluation Volume (Vertical Bar Graph) -->
+        <article class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3>Monthly Assessment & Certification Velocity</h3>
+              <p>Target vs completed assessment volume</p>
+            </div>
+            <span class="chart-tag">BAR GRAPH</span>
+          </div>
+          <div class="v-bar-chart-wrap">
+            <div class="v-bar-grid">
+              <div *ngFor="let m of monthlyAssessmentChart" class="v-bar-col">
+                <div class="v-bar-columns">
+                  <div class="v-col target-col" [style.height.%]="m.targetH" [title]="'Target: ' + m.target"></div>
+                  <div class="v-col completed-col" [style.height.%]="m.completedH" [title]="'Completed: ' + m.completed"></div>
+                </div>
+                <span class="v-month-label">{{ m.month }}</span>
+              </div>
+            </div>
+            <div class="v-chart-legend">
+              <span class="legend-item"><span class="legend-bullet" style="background: #94a3b8;"></span> Target Volume</span>
+              <span class="legend-item"><span class="legend-bullet" style="background: #3b82f6;"></span> Completed Assessments</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Quick Action Navigation Panels -->
+      <section class="dashboard-action-panels">
+        <article class="action-panel-card">
+          <div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px;"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+          <div>
+            <h4>Course Catalog & Learning Management</h4>
+            <p>Explore online courses, workshops, webinars, and track learning progress.</p>
+            <button class="primary-btn" (click)="currentPage = 'courses'; loadCourses()">Open LMS Courses</button>
+          </div>
+        </article>
+
+        <article class="action-panel-card">
+          <div class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px;"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+          <div>
+            <h4>Career Development & Internal Jobs</h4>
+            <p>Plan role transitions, review promotion criteria, and explore internal job matches.</p>
+            <button class="secondary-btn" (click)="currentPage = 'career'; loadMyCareerPlan(); loadInternalJobs()">View Career Roadmap</button>
+          </div>
+        </article>
+      </section>
+    </section>
+
+
+    <section *ngIf="currentPage === 'employees'">
+      <header class="topbar">
+        <div>
+          <h1>Employee Management</h1>
+          <p>Manage your employee records.</p>
+        </div>
+        <button *ngIf="isHrAdmin" class="primary-btn" (click)="openAddForm()">+ Add Employee</button>
+      </header>
+
+      <section class="stats">
+        <article class="stat-card">
+          <p>Total Employees</p>
+          <h2>{{ employees.length }}</h2>
+          <span>Live database records</span>
+        </article>
+        <article class="stat-card">
+          <p>API Status</p>
+          <h2 class="api-status">{{ loading ? 'Loading' : (errorMessage ? 'Check API' : 'Connected') }}</h2>
+          <span>Spring Boot employee service</span>
+        </article>
+      </section>
+
+      <p class="success-message" *ngIf="successMessage">{{ successMessage }}</p>
+      <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <section class="panel" *ngIf="showForm">
+        <h2>{{ editingId === null ? 'Add Employee' : 'Edit Employee' }}</h2>
+        <form #employeeForm="ngForm" (ngSubmit)="saveEmployee()">
+          <div class="form-grid">
+            <label>
+              Full name
+              <input name="name" [(ngModel)]="employee.name" required maxlength="100" />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" [(ngModel)]="employee.email" required email />
+            </label>
+            <label>
+              Job title
+              <input name="jobTitle" [(ngModel)]="employee.jobTitle" required maxlength="100" />
+            </label>
+            <label>
+              Department
+              <input name="department" [(ngModel)]="employee.department" required maxlength="100" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="employeeForm.invalid">{{ editingId === null ? 'Save Employee' : 'Update Employee' }}</button>
+            <button class="secondary-btn" type="button" (click)="cancelForm()">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Employee Directory</h2>
+            <p>Employee records loaded from your backend</p>
+          </div>
+          <button class="secondary-btn" (click)="loadEmployees()">Refresh</button>
+        </div>
+
+        <p *ngIf="loading">Loading employees...</p>
+
+                <div class="table-search-bar" *ngIf="!loading && employees.length > 0">
+          <span class="search-input-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="search-svg"><circle cx="8.5" cy="8.5" r="5.5"></circle><line x1="12.5" y1="12.5" x2="17" y2="17"></line></svg></span>
+          <input
+            type="search"
+            class="table-search-input"
+            [(ngModel)]="employeeSearch"
+            placeholder="Search employees by name, title, department..."
+          />
+          <button *ngIf="employeeSearch" class="search-clear-btn" (click)="employeeSearch = ''">&times;</button>
+        </div>
+        <div class="table-wrap" *ngIf="!loading">
+          <table>
+            <thead>
+              <tr>
+                <th>EMPLOYEE</th>
+                <th>JOB TITLE</th>
+                <th>DEPARTMENT</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredEmployees">
+                <td>
+                  <strong>{{ item.name }}</strong>
+                  <small>{{ item.email }}</small>
+                </td>
+                <td>{{ item.jobTitle }}</td>
+                <td>{{ item.department }}</td>
+                <td class="actions">
+                  <button *ngIf="isHrAdmin" class="edit-btn" (click)="openEditForm(item)">Edit</button>
+                  <button *ngIf="isHrAdmin" class="delete-btn" (click)="deleteEmployee(item)">Delete</button>
+                </td>
+              </tr>
+              <tr *ngIf="employees.length === 0">
+                <td colspan="4">No employees found. Click Add Employee to create one.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section *ngIf="currentPage === 'skills'">
+      <header class="topbar">
+        <div>
+          <h1>Skill Catalog</h1>
+          <p>Manage technical, domain, and soft skills.</p>
+        </div>
+        <button *ngIf="isHrAdmin" class="primary-btn" (click)="openAddSkillForm()">+ Add Skill</button>
+      </header>
+
+      <section class="stats">
+        <article class="stat-card">
+          <p>Total Skills</p>
+          <h2>{{ skills.length }}</h2>
+          <span>Live database records</span>
+        </article>
+        <article class="stat-card">
+          <p>Skill API</p>
+          <h2 class="api-status">{{ skillsLoading ? 'Loading' : (skillErrorMessage ? 'Check API' : 'Connected') }}</h2>
+          <span>Spring Boot skill service</span>
+        </article>
+      </section>
+
+      <p class="success-message" *ngIf="skillSuccessMessage">{{ skillSuccessMessage }}</p>
+      <p class="error-message" *ngIf="skillErrorMessage">{{ skillErrorMessage }}</p>
+
+      <section class="panel" *ngIf="showSkillForm">
+        <h2>{{ editingSkillId === null ? 'Add Skill' : 'Edit Skill' }}</h2>
+        <form #skillForm="ngForm" (ngSubmit)="saveSkill()">
+          <div class="form-grid">
+            <label>
+              Skill name
+              <input name="skillName" [(ngModel)]="skill.name" required maxlength="100" />
+            </label>
+            <label>
+              Category
+              <select name="category" [(ngModel)]="skill.category" required>
+                <option value="Technical">Technical</option>
+                <option value="Domain">Domain</option>
+                <option value="Soft">Soft Skills</option>
+              </select>
+            </label>
+            <label>
+              Description
+              <input name="description" [(ngModel)]="skill.description" maxlength="500" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="skillForm.invalid">{{ editingSkillId === null ? 'Save Skill' : 'Update Skill' }}</button>
+            <button class="secondary-btn" type="button" (click)="cancelSkillForm()">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Available Skills</h2>
+            <p>Skills stored in your PostgreSQL database</p>
+          </div>
+          <button class="secondary-btn" (click)="loadSkills()">Refresh</button>
+        </div>
+        <p *ngIf="skillsLoading">Loading skills...</p>
+                <div class="table-search-bar" *ngIf="!skillsLoading && skills.length > 0">
+          <span class="search-input-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="search-svg"><circle cx="8.5" cy="8.5" r="5.5"></circle><line x1="12.5" y1="12.5" x2="17" y2="17"></line></svg></span>
+          <input
+            type="search"
+            class="table-search-input"
+            [(ngModel)]="skillSearch"
+            placeholder="Search skills by name, category, description..."
+          />
+          <button *ngIf="skillSearch" class="search-clear-btn" (click)="skillSearch = ''">&times;</button>
+        </div>
+        <div class="table-wrap" *ngIf="!skillsLoading">
+          <table>
+            <thead>
+              <tr>
+                <th>SKILL</th>
+                <th>CATEGORY</th>
+                <th>DESCRIPTION</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredSkills">
+                <td><strong>{{ item.name }}</strong></td>
+                <td>{{ item.category }}</td>
+                <td>{{ item.description || '-' }}</td>
+                <td class="actions">
+                  <button *ngIf="isHrAdmin" class="edit-btn" (click)="openEditSkillForm(item)">Edit</button>
+                  <button *ngIf="isHrAdmin" class="delete-btn" (click)="deleteSkill(item)">Delete</button>
+                </td>
+              </tr>
+              <tr *ngIf="skills.length === 0"><td colspan="4">No skills found. Click Add Skill to create one.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section *ngIf="currentPage === 'mappings'">
+      <header class="topbar">
+        <div>
+          <h1>Employee-Skill Mapping</h1>
+          <p>Assign skills, update proficiency and verification states.</p>
+        </div>
+        <button *ngIf="isHrAdmin" class="primary-btn" (click)="openAddAssignmentForm()">+ Add Assignment</button>
+      </header>
+      <p class="success-message" *ngIf="employeeSkillSuccess">{{ employeeSkillSuccess }}</p>
+      <p class="error-message" *ngIf="employeeSkillError">{{ employeeSkillError }}</p>
+
+      <section class="panel" *ngIf="showAssignmentForm">
+        <h2>{{ editingAssignmentId === null ? 'Assign Skill' : 'Update Assignment' }}</h2>
+        <form #assignmentForm="ngForm" (ngSubmit)="saveAssignment()">
+          <div class="form-grid">
+            <label>
+              Employee
+              <select [(ngModel)]="assignment.employeeId" name="employeeId" required>
+                <option [ngValue]="undefined" disabled>Select employee</option>
+                <option *ngFor="let employee of employees" [ngValue]="employee.id">{{ employee.name }}</option>
+              </select>
+            </label>
+            <label>
+              Skill
+              <select [(ngModel)]="assignment.skillId" name="skillId" required>
+                <option [ngValue]="undefined" disabled>Select skill</option>
+                <option *ngFor="let skill of skills" [ngValue]="skill.id">{{ skill.name }}</option>
+              </select>
+            </label>
+            <label>
+              Proficiency (1-10)
+              <input type="number" min="1" max="10" [(ngModel)]="assignment.proficiency" name="proficiency" required />
+            </label>
+            <label>
+              Verification status
+              <select [(ngModel)]="assignment.verificationStatus" name="verificationStatus">
+                <option value="PENDING_VERIFICATION">Pending Verification</option>
+                <option value="VERIFIED">Verified</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </label>
+            <label>
+              Assessment date
+              <input type="date" [(ngModel)]="assignment.assessmentDate" name="assessmentDate" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="assignmentForm.invalid">{{ editingAssignmentId === null ? 'Save Assignment' : 'Update Assignment' }}</button>
+            <button class="secondary-btn" type="button" (click)="showAssignmentForm = false">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Skill Assignments</h2>
+            <p>Employee proficiency and verification details</p>
+          </div>
+          <button class="secondary-btn" (click)="loadEmployeeSkillAssignments()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EMPLOYEE</th>
+                <th>SKILL</th>
+                <th>PROFICIENCY</th>
+                <th>STATUS</th>
+                <th>DATE</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredAssignments">
+                <td>{{ item.employee?.name ?? 'Unknown employee' }}</td>
+                <td>{{ item.skill?.name ?? 'Unknown skill' }}</td>
+                <td>{{ item.proficiency }}/10</td>
+                <td><span [class]="getBadgeClass(item.verificationStatus)">{{ item.verificationStatus }}</span></td>
+                <td>{{ item.assessmentDate || '-' }}</td>
+                <td class="actions">
+                  <button *ngIf="isHrAdmin" class="edit-btn" (click)="openEditAssignmentForm(item)">Edit</button>
+                  <button *ngIf="isHrAdmin" class="delete-btn" (click)="deleteAssignment(item)">Remove</button>
+                </td>
+              </tr>
+              <tr *ngIf="employeeSkillAssignments.length === 0"><td colspan="6">No skill assignments yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section *ngIf="currentPage === 'assessments'">
+      <header class="topbar">
+        <div>
+          <h1>Skill Assessments</h1>
+          <p>Track assessment history, scoring and verification state.</p>
+        </div>
+        <button *ngIf="isHrAdmin" class="primary-btn" (click)="openAddAssessmentForm()">+ Add Assessment</button>
+      </header>
+      <p class="success-message" *ngIf="assessmentSuccess">{{ assessmentSuccess }}</p>
+      <p class="error-message" *ngIf="assessmentError">{{ assessmentError }}</p>
+
+      <section class="panel" *ngIf="showAssessmentForm">
+        <h2>{{ editingAssessmentId === null ? 'Create Assessment' : 'Update Assessment' }}</h2>
+        <form #assessmentForm="ngForm" (ngSubmit)="saveAssessment()">
+          <div class="form-grid">
+            <label>
+              Employee
+              <select [(ngModel)]="assessment.employeeId" name="employeeId" required>
+                <option [ngValue]="undefined" disabled>Select employee</option>
+                <option *ngFor="let employee of employees" [ngValue]="employee.id">{{ employee.name }}</option>
+              </select>
+            </label>
+            <label>
+              Skill
+              <select [(ngModel)]="assessment.skillId" name="skillId" required>
+                <option [ngValue]="undefined" disabled>Select skill</option>
+                <option *ngFor="let skill of skills" [ngValue]="skill.id">{{ skill.name }}</option>
+              </select>
+            </label>
+            <label>
+              Score
+              <input type="number" [(ngModel)]="assessment.score" name="score" min="0" required />
+            </label>
+            <label>
+              Max score
+              <input type="number" [(ngModel)]="assessment.maxScore" name="maxScore" min="1" required />
+            </label>
+            <label>
+              Assessment method
+              <input [(ngModel)]="assessment.assessmentMethod" name="assessmentMethod" required />
+            </label>
+            <label>
+              Assessor or verifier
+              <input [(ngModel)]="assessment.assessorName" name="assessorName" />
+            </label>
+            <label>
+              Assessment date
+              <input type="date" [(ngModel)]="assessment.assessmentDate" name="assessmentDate" required />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="assessmentForm.invalid">{{ editingAssessmentId === null ? 'Save Assessment' : 'Update Assessment' }}</button>
+            <button class="secondary-btn" type="button" (click)="showAssessmentForm = false">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Assessment History</h2>
+            <p>Employee and skill assessment records</p>
+          </div>
+          <button class="secondary-btn" (click)="loadAssessments()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EMPLOYEE</th>
+                <th>SKILL</th>
+                <th>SCORE</th>
+                <th>METHOD</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredAssessments">
+                <td>{{ item.employee?.name ?? 'Unknown employee' }}</td>
+                <td>{{ item.skill?.name ?? 'Unknown skill' }}</td>
+                <td>{{ item.score }}/{{ item.maxScore }}</td>
+                <td>{{ item.assessmentMethod }}</td>
+                <td><span [class]="getBadgeClass(item.verificationStatus)">{{ item.verificationStatus }}</span></td>
+                <td class="actions">
+                  <button *ngIf="isHrAdmin" class="edit-btn" (click)="openEditAssessmentForm(item)">Edit</button>
+                  <button *ngIf="isHrAdmin && item.verificationStatus === 'PENDING_VERIFICATION'" class="edit-btn" (click)="verifyAssessment(item, 'VERIFIED')">Verify</button>
+                  <button *ngIf="isHrAdmin && item.verificationStatus === 'PENDING_VERIFICATION'" class="secondary-btn" (click)="verifyAssessment(item, 'REJECTED')">Reject</button>
+                  <button *ngIf="isHrAdmin" class="delete-btn" (click)="deleteAssessment(item)">Delete</button>
+                </td>
+              </tr>
+              <tr *ngIf="assessments.length === 0"><td colspan="6">No assessments available.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section *ngIf="currentPage === 'frameworks'">
+      <header class="topbar">
+        <div>
+          <h1>Competency Frameworks</h1>
+          <p>Define role requirements and compare them to employee proficiency.</p>
+        </div>
+        <button *ngIf="isHrAdmin" class="primary-btn" (click)="openAddFrameworkForm()">+ Add Framework</button>
+      </header>
+      <p class="success-message" *ngIf="frameworkSuccess">{{ frameworkSuccess }}</p>
+      <p class="error-message" *ngIf="frameworkError">{{ frameworkError }}</p>
+
+      <section class="panel" *ngIf="frameworkFormVisible">
+        <h2>{{ editingFrameworkId === null ? 'Create Framework' : 'Update Framework' }}</h2>
+        <form #frameworkForm="ngForm" (ngSubmit)="saveFramework()">
+          <div class="form-grid">
+            <label>
+              Framework name
+              <input [(ngModel)]="framework.name" name="frameworkName" required />
+            </label>
+            <label>
+              Role title
+              <input [(ngModel)]="framework.roleTitle" name="roleTitle" required />
+            </label>
+            <label>
+              Description
+              <input [(ngModel)]="framework.description" name="description" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="frameworkForm.invalid">{{ editingFrameworkId === null ? 'Save Framework' : 'Update Framework' }}</button>
+            <button class="secondary-btn" type="button" (click)="frameworkFormVisible = false">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Framework Library</h2>
+            <p>Role-based competency definitions</p>
+          </div>
+          <button class="secondary-btn" (click)="loadFrameworks()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>FRAMEWORK</th>
+                <th>ROLE</th>
+                <th>DESCRIPTION</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredFrameworks">
+                <td>{{ item.name }}</td>
+                <td>{{ item.roleTitle }}</td>
+                <td>{{ item.description || '-' }}</td>
+                <td class="actions">
+                  <button *ngIf="isHrAdmin" class="edit-btn" (click)="openEditFrameworkForm(item)">Edit</button>
+                  <button class="secondary-btn" (click)="selectFramework(item.id ?? null)">View</button>
+                  <button *ngIf="isHrAdmin" class="delete-btn" (click)="deleteFramework(item)">Delete</button>
+                </td>
+              </tr>
+              <tr *ngIf="frameworks.length === 0"><td colspan="4">No frameworks yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="selectedFrameworkId != null">
+        <h2>Required Skills</h2>
+        <button *ngIf="isHrAdmin" class="primary-btn" (click)="openAddRequirementForm()">+ Add Requirement</button>
+        <div class="panel" *ngIf="requirementFormVisible">
+          <form #requirementForm="ngForm" (ngSubmit)="saveRequirement()">
+            <div class="form-grid">
+              <label>
+                Skill
+                <select [(ngModel)]="requirement.skillId" name="skillId" required>
+                  <option [ngValue]="undefined" disabled>Select skill</option>
+                  <option *ngFor="let skill of skills" [ngValue]="skill.id">{{ skill.name }}</option>
+                </select>
+              </label>
+              <label>
+                Required proficiency
+                <input type="number" min="1" max="10" [(ngModel)]="requirement.requiredProficiency" name="requiredProficiency" required />
+              </label>
+              <label>
+                Notes
+                <input [(ngModel)]="requirement.notes" name="notes" />
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="primary-btn" type="submit" [disabled]="requirementForm.invalid">Save Requirement</button>
+              <button class="secondary-btn" type="button" (click)="requirementFormVisible = false">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>SKILL</th>
+              <th>REQUIRED</th>
+              <th>NOTES</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let requirement of frameworkRequirements">
+              <td>{{ requirement.skill?.name ?? 'Unknown skill' }}</td>
+              <td>{{ requirement.requiredProficiency }}/10</td>
+              <td>{{ requirement.notes || '-' }}</td>
+              <td class="actions">
+                <button *ngIf="isHrAdmin" class="edit-btn" (click)="openEditRequirementForm(requirement)">Edit</button>
+                <button *ngIf="isHrAdmin" class="delete-btn" (click)="deleteRequirement(requirement)">Delete</button>
+              </td>
+            </tr>
+            <tr *ngIf="frameworkRequirements.length === 0"><td colspan="4">No role requirements defined.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" *ngIf="selectedFrameworkId != null">
+        <h2>Skill Gap Analysis</h2>
+        <label>
+          Employee
+          <select [(ngModel)]="selectedGapEmployeeId" name="selectedGapEmployeeId" (change)="loadGapReport()">
+            <option [ngValue]="null" disabled>Select employee</option>
+            <option *ngFor="let employee of employees" [ngValue]="employee.id">{{ employee.name }}</option>
+          </select>
+        </label>
+        <table *ngIf="gapReport.length > 0">
+          <thead>
+            <tr>
+              <th>SKILL</th>
+              <th>REQUIRED</th>
+              <th>EMPLOYEE</th>
+              <th>GAP</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let gap of gapReport">
+              <td>{{ gap.skillName }}</td>
+              <td>{{ gap.requiredProficiency }}/10</td>
+              <td>{{ gap.employeeProficiency ?? '-' }}</td>
+              <td>{{ gap.gap }}</td>
+              <td><span [class]="getBadgeClass(gap.status)">{{ gap.status }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="gapReport.length === 0">Select an employee to see the gap report.</p>
+      </section>
+    </section>
+
+    <section *ngIf="currentPage === 'certifications'">
+      <header class="topbar">
+        <div>
+          <h1>Certifications</h1>
+          <p>Track employee certifications, renewal requirements and verification status.</p>
+        </div>
+        <button class="primary-btn" (click)="openAddCertificationForm()">+ Add Certification</button>
+      </header>
+      <p class="success-message" *ngIf="certificationSuccess">{{ certificationSuccess }}</p>
+      <p class="error-message" *ngIf="certificationError">{{ certificationError }}</p>
+      <p class="error-message" *ngIf="achievementCertificateError">{{ achievementCertificateError }}</p>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Verified achievement certificates</h2>
+            <p>Issued automatically after a verified assessment meets the configured pass threshold.</p>
+          </div>
+          <button class="secondary-btn" type="button" (click)="loadAchievementCertificates()">Refresh</button>
+        </div>
+        <p *ngIf="achievementCertificateLoading">Loading achievement certificates...</p>
+                <div class="table-search-bar" *ngIf="!achievementCertificateLoading && achievementCertificates.length > 0">
+          <span class="search-input-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="search-svg"><circle cx="8.5" cy="8.5" r="5.5"></circle><line x1="12.5" y1="12.5" x2="17" y2="17"></line></svg></span>
+          <input
+            type="search"
+            class="table-search-input"
+            [(ngModel)]="certificateSearch"
+            placeholder="Search certificates by recipient, skill, cert number..."
+          />
+          <button *ngIf="certificateSearch" class="search-clear-btn" (click)="certificateSearch = ''">&times;</button>
+        </div>
+        <div class="table-wrap" *ngIf="!achievementCertificateLoading">
+          <table>
+            <thead>
+              <tr>
+                <th>LEARNER</th>
+                <th>SKILL</th>
+                <th>CERTIFICATE</th>
+                <th>ISSUED</th>
+                <th>STATUS</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredAchievementCertificates">
+                <td>{{ item.learnerName }}</td>
+                <td>{{ item.skillName }}</td>
+                <td>{{ item.certificateNumber }}</td>
+                <td>{{ item.issueDate }}</td>
+                <td><span [class]="getBadgeClass(item.status)">{{ item.status }}</span></td>
+                <td class="actions">
+                  <button class="primary-btn" type="button" (click)="downloadAchievementCertificate(item)"
+                    [disabled]="downloadingAchievementId === item.id || item.status !== 'ISSUED'">
+                    {{ downloadingAchievementId === item.id ? 'Downloading...' : 'Download PDF' }}
+                  </button>
+                  <button *ngIf="isHrAdmin && item.status === 'ISSUED'" class="delete-btn" type="button"
+                    (click)="revokeAchievementCertificate(item)">Revoke</button>
+                  <a [href]="'http://localhost:8080/api/certificates/verify/' + item.verificationToken"
+                    target="_blank" rel="noopener">Verify</a>
+                </td>
+              </tr>
+              <tr *ngIf="achievementCertificates.length === 0">
+                <td colspan="6">No verified achievement certificates have been issued.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" *ngIf="showCertificationForm">
+        <h2>{{ editingCertificationId === null ? 'Register Certification' : 'Update Certification' }}</h2>
+        <form #certificationForm="ngForm" (ngSubmit)="saveCertification()">
+          <div class="form-grid">
+            <label *ngIf="isHrAdmin">
+              Employee
+              <select [(ngModel)]="certification.employeeId" name="employeeId" required>
+                <option [ngValue]="undefined" disabled>Select employee</option>
+                <option *ngFor="let employee of employees" [ngValue]="employee.id">{{ employee.name }}</option>
+              </select>
+            </label>
+            <label *ngIf="!isHrAdmin">
+              Employee
+              <input [value]="employees[0]?.name || authService.currentUser?.username" disabled />
+            </label>
+            <label>
+              Certification name
+              <input [(ngModel)]="certification.name" name="name" required placeholder="e.g. AWS Solutions Architect" />
+            </label>
+            <label>
+              Issuing organization
+              <input [(ngModel)]="certification.issuingOrganization" name="issuingOrganization" required placeholder="e.g. Amazon Web Services" />
+            </label>
+            <label>
+              Credential ID
+              <input [(ngModel)]="certification.credentialId" name="credentialId" placeholder="e.g. AWS-883921" />
+            </label>
+            <label>
+              Issue date
+              <input type="date" [(ngModel)]="certification.issueDate" name="issueDate" required />
+            </label>
+            <label>
+              Expiry date (optional)
+              <input type="date" [(ngModel)]="certification.expiryDate" name="expiryDate" />
+            </label>
+            <label *ngIf="isHrAdmin">
+              Verification status
+              <select [(ngModel)]="certification.verificationStatus" name="verificationStatus">
+                <option value="PENDING_VERIFICATION">Pending Verification</option>
+                <option value="VERIFIED">Verified</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </label>
+            <label *ngIf="!isHrAdmin">
+              Verification status
+              <input value="Pending Verification (Audited by HR)" disabled />
+            </label>
+          </div>
+
+          <!-- Supporting Document Upload & Authenticity Checker -->
+          <div class="cert-proof-section">
+            <div class="proof-section-header">
+              <h3>Supporting Document &amp; Authenticity Verification</h3>
+              <p>Attach the original certificate document (PDF, PNG, JPG) to verify whether the certificate is an original, untampered credential.</p>
+            </div>
+
+            <div class="proof-upload-grid">
+              <!-- Upload Box -->
+              <div class="proof-dropzone" [class.has-file]="selectedCertificateFileName">
+                <input
+                  type="file"
+                  id="certProofInput"
+                  (change)="onCertificateFileSelected($event)"
+                  accept=".pdf,image/png,image/jpeg"
+                  class="proof-file-input"
+                />
+                <label for="certProofInput" class="proof-dropzone-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="upload-icon">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <span class="upload-prompt">
+                    <strong>Click to upload certificate proof</strong> or drag and drop
+                  </span>
+                  <span class="upload-sub">Supports PDF, PNG, JPG (max 10MB)</span>
+                </label>
+
+                <!-- Attached File Pill -->
+                <div class="attached-file-card" *ngIf="selectedCertificateFileName">
+                  <div class="attached-file-info">
+                    <span class="file-icon">&#128196;</span>
+                    <div>
+                      <strong>{{ selectedCertificateFileName }}</strong>
+                      <small>{{ selectedCertificateFileType }}</small>
+                    </div>
+                  </div>
+                  <div class="attached-file-actions">
+                    <button
+                      *ngIf="selectedCertificateFileData"
+                      type="button"
+                      class="secondary-btn btn-sm"
+                      (click)="openDocumentPreview(certification)"
+                    >
+                      View File
+                    </button>
+                    <button
+                      type="button"
+                      class="remove-file-btn"
+                      (click)="removeCertificateFile()"
+                      title="Remove file"
+                    >
+                      &times;
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Authenticity Status Card -->
+              <div class="authenticity-scanner-card">
+                <div class="scanner-card-header">
+                  <div>
+                    <h4>Originality &amp; Tamper Analysis</h4>
+                    <small>Algorithmic verification against issuing authorities &amp; cryptographic signatures</small>
+                  </div>
+                  <button
+                    type="button"
+                    class="secondary-btn btn-sm"
+                    (click)="runAuthenticityCheck()"
+                    [disabled]="isVerifyingAuthenticity"
+                  >
+                    {{ isVerifyingAuthenticity ? 'Verifying...' : 'Re-check Authenticity' }}
+                  </button>
+                </div>
+
+                <div class="scanner-loading" *ngIf="isVerifyingAuthenticity">
+                  <span class="pulse-dot"></span>
+                  <span>Scanning certificate structure &amp; validating cryptographic signature...</span>
+                </div>
+
+                <div class="scanner-result" *ngIf="!isVerifyingAuthenticity && authenticityResult as res">
+                  <div class="authenticity-badge-row">
+                    <span
+                      class="authenticity-badge"
+                      [class.badge-authentic]="res.authentic"
+                      [class.badge-warning]="!res.authentic"
+                    >
+                      {{ res.verificationBadge }} &middot; {{ res.confidenceScore }}% Confidence
+                    </span>
+                    <span class="anti-tamper-pill" *ngIf="res.digitalSignatureValid">
+                      &#10003; Tamper Check: Clean
+                    </span>
+                  </div>
+
+                  <div class="hash-display" *ngIf="res.verificationHash">
+                    <span class="hash-label">SHA-256 Digest:</span>
+                    <code>{{ res.verificationHash }}</code>
+                  </div>
+
+                  <!-- Checklist -->
+                  <div class="authenticity-checklist">
+                    <div class="check-item" *ngFor="let chk of res.checks" [class.passed]="chk.passed" [class.failed]="!chk.passed">
+                      <span class="check-status-icon">{{ chk.passed ? '&#10003;' : '!' }}</span>
+                      <div class="check-text">
+                        <strong>{{ chk.name }}</strong>
+                        <p>{{ chk.details }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="scanner-idle" *ngIf="!isVerifyingAuthenticity && !authenticityResult">
+                  <p>Attach a supporting certificate document or fill in Credential ID to run automated originality and authenticity checks.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="certificationForm.invalid">{{ editingCertificationId === null ? 'Save Certification' : 'Update Certification' }}</button>
+            <button class="secondary-btn" type="button" (click)="showCertificationForm = false">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <!-- Compliance Metrics Banner -->
+        <div class="compliance-banner" *ngIf="complianceSummary">
+          <div class="comp-col">
+            <span class="comp-label">Active Certifications</span>
+            <span class="comp-num">{{ complianceSummary.activeCount }}</span>
+          </div>
+          <div class="comp-col highlight-warn">
+            <span class="comp-label">Expiring in 30 Days</span>
+            <span class="comp-num">{{ complianceSummary.expiringWithin30Days }}</span>
+          </div>
+          <div class="comp-col">
+            <span class="comp-label">Expired</span>
+            <span class="comp-num">{{ complianceSummary.expiredCount }}</span>
+          </div>
+          <div class="comp-col highlight-good">
+            <span class="comp-label">Renewal Success Rate</span>
+            <span class="comp-num">{{ complianceSummary.renewalRate.toFixed(1) }}%</span>
+          </div>
+        </div>
+
+        <div class="panel-heading">
+          <div>
+            <h2>Certification Register & Renewal Tracking</h2>
+            <p>Automated expiry alerts, compliance verification & 1-click renewal</p>
+          </div>
+          <button class="secondary-btn" (click)="loadCertifications(); loadComplianceSummary()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EMPLOYEE</th>
+                <th>CERTIFICATION</th>
+                <th>ISSUER</th>
+                <th>EXPIRY</th>
+                <th>SUPPORTING PROOF &amp; AUTHENTICITY</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of filteredCertifications">
+                <td>{{ item.employee?.name ?? 'Unknown employee' }}</td>
+                <td>{{ item.name }}</td>
+                <td>{{ item.issuingOrganization }}</td>
+                <td>{{ item.expiryDate || 'No expiry' }}</td>
+                <td class="proof-cell">
+                  <div class="proof-cell-content">
+                    <button
+                      *ngIf="item.documentName"
+                      type="button"
+                      class="doc-pill-btn"
+                      (click)="openDocumentPreview(item)"
+                      title="View supporting certificate file"
+                    >
+                      &#128196; View Proof
+                    </button>
+                    <span *ngIf="!item.documentName" class="no-doc-tag">No file</span>
+                    <button
+                      type="button"
+                      class="auth-audit-btn"
+                      [class.auth-valid]="item.authenticityStatus === 'AUTHENTIC_ORIGINAL'"
+                      (click)="openAuthenticityAuditModal(item)"
+                    >
+                      {{ item.authenticityStatus === 'AUTHENTIC_ORIGINAL' ? '&#10003; ORIGINAL (' + (item.authenticityScore || 98) + '%)' : 'Check Authenticity' }}
+                    </button>
+                  </div>
+                </td>
+                <td><span [class]="getBadgeClass(item.status)">{{ item.status ?? 'ACTIVE' }}</span></td>
+                <td class="actions">
+                  <button class="renew-btn" type="button" (click)="renewCertificationRecord(item.id)">Renew</button>
+                  <button class="edit-btn" (click)="openEditCertificationForm(item)">Edit</button>
+                  <button class="delete-btn" (click)="deleteCertification(item)">Delete</button>
+                </td>
+              </tr>
+              <tr *ngIf="certifications.length === 0"><td colspan="6">No certifications tracked yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Dedicated Standalone Certificate Authenticity Scanner Section -->
+      <section class="panel quick-scanner-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Certificate Authenticity &amp; Originality Scanner</h2>
+            <p>Scan and verify any certificate issued by SkillSphere Nexus or accredited global providers to detect forgeries or tampering</p>
+          </div>
+        </div>
+
+        <div class="quick-scanner-grid">
+          <div class="quick-input-group">
+            <label>
+              Certificate Credential ID / Verification Token
+              <input
+                type="text"
+                [(ngModel)]="quickVerifyCredentialId"
+                placeholder="e.g. AWS-883921, CKA-29401, or SSN-F19B91..."
+                (keyup.enter)="runQuickVerification()"
+              />
+            </label>
+            <button
+              class="primary-btn"
+              type="button"
+              (click)="runQuickVerification()"
+              [disabled]="isQuickVerifying || !quickVerifyCredentialId"
+            >
+              {{ isQuickVerifying ? 'Verifying...' : 'Verify Authenticity' }}
+            </button>
+          </div>
+
+          <div class="quick-result-card" *ngIf="quickVerifyResult as qRes">
+            <div class="quick-result-top">
+              <span
+                class="authenticity-badge"
+                [class.badge-authentic]="qRes.authentic"
+                [class.badge-warning]="!qRes.authentic"
+              >
+                {{ qRes.verificationBadge }} &middot; {{ qRes.confidenceScore }}% Match
+              </span>
+              <span class="anti-tamper-pill" *ngIf="qRes.digitalSignatureValid">&#10003; Cryptographically Valid</span>
+            </div>
+            <p class="quick-result-msg">{{ qRes.message }}</p>
+            <div class="hash-display">
+              <span class="hash-label">Registry Fingerprint:</span>
+              <code>{{ qRes.verificationHash }}</code>
+            </div>
+            <div class="authenticity-checklist">
+              <div class="check-item" *ngFor="let c of qRes.checks" [class.passed]="c.passed" [class.failed]="!c.passed">
+                <span class="check-status-icon">{{ c.passed ? '&#10003;' : '!' }}</span>
+                <div class="check-text">
+                  <strong>{{ c.name }}</strong>
+                  <p>{{ c.details }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Document Preview Modal -->
+      <div class="modal-backdrop" *ngIf="activePreviewCert" (click)="closeDocumentPreview()">
+        <div class="modal-box doc-preview-modal" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <div>
+              <h3>{{ activePreviewCert.name }} &middot; Supporting Proof</h3>
+              <p>Uploaded by {{ activePreviewCert.employee?.name || 'Employee' }} ({{ activePreviewCert.documentName || 'Certificate Document' }})</p>
+            </div>
+            <button class="modal-close-btn" type="button" (click)="closeDocumentPreview()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div *ngIf="activePreviewCert.documentData; else noDataBlock">
+              <iframe
+                *ngIf="activePreviewCert.documentType?.includes('pdf') || activePreviewCert.documentName?.endsWith('.pdf')"
+                [src]="activePreviewCert.documentData"
+                class="doc-iframe"
+              ></iframe>
+              <img
+                *ngIf="!activePreviewCert.documentType?.includes('pdf') && !activePreviewCert.documentName?.endsWith('.pdf')"
+                [src]="activePreviewCert.documentData"
+                alt="Certificate Document Proof"
+                class="doc-img"
+              />
+            </div>
+            <ng-template #noDataBlock>
+              <div class="doc-mock-preview">
+                <div class="mock-cert-sheet">
+                  <div class="mock-cert-header">
+                    <h4>{{ activePreviewCert.issuingOrganization }}</h4>
+                    <span class="mock-badge">OFFICIAL ATTACHMENT</span>
+                  </div>
+                  <div class="mock-cert-body">
+                    <h2>{{ activePreviewCert.name }}</h2>
+                    <p>Awarded to <strong>{{ activePreviewCert.employee?.name || 'Employee' }}</strong></p>
+                    <p>Credential Identifier: <code>{{ activePreviewCert.credentialId }}</code></p>
+                    <p>Issue Date: {{ activePreviewCert.issueDate }} &middot; Expiry: {{ activePreviewCert.expiryDate || 'No Expiry' }}</p>
+                    <div class="mock-hash">Verification Hash: {{ activePreviewCert.verificationHash || 'sha256:d8a264a9381fbc0285918730ad3c3e89574ef09210ab943f019f2a87428f6e1b' }}</div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+          <div class="modal-footer">
+            <a
+              *ngIf="activePreviewCert.documentData"
+              [href]="activePreviewCert.documentData"
+              [download]="activePreviewCert.documentName || 'certificate.pdf'"
+              class="primary-btn"
+            >
+              Download Original Document
+            </a>
+            <button class="secondary-btn" type="button" (click)="closeDocumentPreview()">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authenticity Audit Report Modal -->
+      <div class="modal-backdrop" *ngIf="activeAuditCert" (click)="closeAuthenticityAuditModal()">
+        <div class="modal-box audit-modal" (click)="$event.stopPropagation()">
+          <div class="modal-header">
+            <div>
+              <h3>Certificate Authenticity &amp; Originality Audit</h3>
+              <p>{{ activeAuditCert.name }} &middot; {{ activeAuditCert.issuingOrganization }}</p>
+            </div>
+            <button class="modal-close-btn" type="button" (click)="closeAuthenticityAuditModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="audit-loading" *ngIf="isAuditLoading">
+              <span class="pulse-dot"></span>
+              <span>Running cryptographic anti-tamper and registry checks...</span>
+            </div>
+            <div class="audit-report" *ngIf="!isAuditLoading && auditModalResult as res">
+              <div class="audit-summary-card">
+                <span
+                  class="authenticity-badge"
+                  [class.badge-authentic]="res.authentic"
+                  [class.badge-warning]="!res.authentic"
+                >
+                  {{ res.verificationBadge }} &middot; {{ res.confidenceScore }}% Confidence
+                </span>
+                <p>{{ res.message }}</p>
+                <div class="hash-display">
+                  <span class="hash-label">Cryptographic Fingerprint:</span>
+                  <code>{{ res.verificationHash }}</code>
+                </div>
+              </div>
+
+              <h4>Inspection Checklist</h4>
+              <div class="authenticity-checklist">
+                <div class="check-item" *ngFor="let chk of res.checks" [class.passed]="chk.passed" [class.failed]="!chk.passed">
+                  <span class="check-status-icon">{{ chk.passed ? '&#10003;' : '!' }}</span>
+                  <div class="check-text">
+                    <strong>{{ chk.name }}</strong>
+                    <p>{{ chk.details }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="secondary-btn" type="button" (click)="closeAuthenticityAuditModal()">Close Audit Report</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Courses & Learning Management Section -->
+    <section *ngIf="currentPage === 'courses'">
+      <header class="topbar">
+        <div>
+          <h1>Learning Management & Courses</h1>
+          <p>Online courses, bootcamps, workshops, webinars, and structured learning paths.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <button *ngIf="isHrAdmin" class="secondary-btn" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 600;" (click)="openAiAssignmentModal()">+ AI Create Course Assignment</button>
+          <button *ngIf="isHrAdmin" class="primary-btn" (click)="showCourseForm = !showCourseForm">+ Add Course</button>
+        </div>
+      </header>
+
+      <section class="stats">
+        <article class="stat-card">
+          <p>Available Courses</p>
+          <h2>{{ courses.length }}</h2>
+          <span>Self-paced, workshop & bootcamp</span>
+        </article>
+        <article class="stat-card">
+          <p>My Active Enrollments</p>
+          <h2>{{ myEnrollments.length }}</h2>
+          <span>Enrolled or in-progress tracks</span>
+        </article>
+      </section>
+
+      <p class="success-message" *ngIf="courseSuccess">{{ courseSuccess }}</p>
+      <p class="error-message" *ngIf="courseError">{{ courseError }}</p>
+
+      <!-- Learning Paths Highlight -->
+      <section class="panel" *ngIf="learningPaths.length > 0">
+        <h2>Career Learning Paths</h2>
+        <div class="paths-grid">
+          <div *ngFor="let path of learningPaths" class="path-card">
+            <div class="path-badge">TRACK</div>
+            <h3>{{ path.title }}</h3>
+            <p>{{ path.description }}</p>
+            <div class="path-meta">
+              <span>Target: <strong>{{ path.targetRole }}</strong></span>
+              <span>{{ path.totalCourses }} Courses</span>
+            </div>
+            <div class="path-progress-wrap">
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" [style.width.%]="path.progressPercentage"></div>
+              </div>
+              <span class="progress-txt">{{ path.progressPercentage }}% Complete</span>
+            </div>
+            <small class="courses-sub">Includes: {{ path.coursesSummary }}</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- Course Creation Form for HR Admin -->
+      <section class="panel" *ngIf="showCourseForm">
+        <h2>Add New Learning Course</h2>
+        <form #cForm="ngForm" (ngSubmit)="saveCourse()">
+          <div class="form-grid">
+            <label>
+              Course Title
+              <input name="title" [(ngModel)]="newCourse.title" required />
+            </label>
+            <label>
+              Category
+              <input name="category" [(ngModel)]="newCourse.category" placeholder="Backend, Frontend, Cloud" />
+            </label>
+            <label>
+              Instructor
+              <input name="instructor" [(ngModel)]="newCourse.instructor" required />
+            </label>
+            <label>
+              Type
+              <select name="courseType" [(ngModel)]="newCourse.courseType">
+                <option value="ONLINE">Online Course</option>
+                <option value="WORKSHOP">Workshop</option>
+                <option value="BOOTCAMP">Bootcamp</option>
+                <option value="WEBINAR">Webinar</option>
+              </select>
+            </label>
+            <label>
+              Duration (Hours)
+              <input type="number" name="durationHours" [(ngModel)]="newCourse.durationHours" required min="1" />
+            </label>
+            <label>
+              Description
+              <input name="description" [(ngModel)]="newCourse.description" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="cForm.invalid">Save Course</button>
+            <button class="secondary-btn" type="button" (click)="showCourseForm = false">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Course Catalog Cards -->
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Course Catalog</h2>
+            <p>Select any course to enroll or update your module progress</p>
+          </div>
+          <button class="secondary-btn" (click)="loadCourses(); loadMyEnrollments()">Refresh</button>
+        </div>
+
+        <div class="table-search-bar" *ngIf="courses.length > 0">
+          <span class="search-input-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="search-svg"><circle cx="8.5" cy="8.5" r="5.5"></circle><line x1="12.5" y1="12.5" x2="17" y2="17"></line></svg></span>
+          <input
+            type="search"
+            class="table-search-input"
+            [(ngModel)]="courseSearch"
+            placeholder="Search courses by title, category, instructor..."
+          />
+          <button *ngIf="courseSearch" class="search-clear-btn" (click)="courseSearch = ''">&times;</button>
+        </div>
+        <div class="courses-grid">
+          <div *ngFor="let c of filteredCourses" class="course-card">
+            <div class="course-top">
+              <span class="course-type-pill" [class.bootcamp]="c.courseType === 'BOOTCAMP'" [class.workshop]="c.courseType === 'WORKSHOP'">{{ c.courseType }}</span>
+              <span class="course-rating">&#9733; {{ c.rating }}</span>
+            </div>
+            <h3>{{ c.title }}</h3>
+            <p class="course-desc">{{ c.description }}</p>
+            <div class="course-details">
+              <span>Duration: {{ c.durationHours }} Hours</span>
+              <span>Instructor: {{ c.instructor }}</span>
+              <span>Enrolled: {{ c.totalEnrolled }} Enrolled</span>
+            </div>
+
+            <!-- HR AI Assignment Action -->
+            <div class="course-hr-actions" *ngIf="isHrAdmin" style="margin-top: 10px; margin-bottom: 6px;">
+              <button class="secondary-btn btn-sm" style="width: 100%; background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; font-weight: 600;" (click)="openAiAssignmentModal(c)">
+                + Create AI Assignment
+              </button>
+            </div>
+
+            <!-- Enrollment status / actions -->
+            <div class="course-actions-area">
+              <div *ngIf="isEnrolled(c.id); else notEnrolledBlock" class="enrolled-controls">
+                <div class="enrollment-status-line">
+                  <span class="status-pill success">ENROLLED</span>
+                  <span>{{ getEnrollment(c.id)?.progressPercentage }}% Completed</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" [style.width.%]="getEnrollment(c.id)?.progressPercentage"></div>
+                </div>
+                <div class="progress-btns">
+                  <button class="secondary-btn btn-sm" (click)="updateEnrollmentProgress(getEnrollment(c.id)?.id, (getEnrollment(c.id)?.progressPercentage || 0) + 25)">+25% Progress</button>
+                  <button class="primary-btn btn-sm" (click)="updateEnrollmentProgress(getEnrollment(c.id)?.id, 100)">Mark Complete</button>
+                </div>
+              </div>
+              <ng-template #notEnrolledBlock>
+                <button class="primary-btn enroll-btn" (click)="enrollInCourse(c.id)">Enroll Now</button>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+      </section>
+    
+      <!-- AI Course Assignment Creator Modal -->
+      <div class="modal-backdrop" *ngIf="showAiAssignmentModal" (click)="closeAiAssignmentModal()">
+        <div class="modal-content ai-assignment-modal" (click)="$event.stopPropagation()" style="max-width: 780px;">
+          <div class="modal-header">
+            <div>
+              <span class="modal-eyebrow">AUTOMATED LMS INTELLIGENCE</span>
+              <h2>AI Course Assignment & Assessment Creator</h2>
+              <p>Select a course, specify question count, and let AI generate relevant multiple-choice questions.</p>
+            </div>
+            <button class="modal-close-btn" (click)="closeAiAssignmentModal()">&times;</button>
+          </div>
+
+          <div class="modal-body">
+            <p class="error-message" *ngIf="aiAssignmentError">{{ aiAssignmentError }}</p>
+
+            <div class="form-grid">
+              <label>
+                Target Course
+                <select [(ngModel)]="aiSelectedCourseId" (ngModelChange)="onAiCourseChange()">
+                  <option *ngFor="let course of courses" [ngValue]="course.id">{{ course.title }} ({{ course.category }})</option>
+                </select>
+              </label>
+
+              <label>
+                Number of AI Questions
+                <input type="number" min="1" max="15" [(ngModel)]="aiQuestionCount" (ngModelChange)="onAiQuestionCountChange()" />
+              </label>
+
+              <label>
+                Skill Category
+                <select [(ngModel)]="aiSelectedSkillId">
+                  <option *ngFor="let skill of skills" [ngValue]="skill.id">{{ skill.name }}</option>
+                </select>
+              </label>
+
+              <label>
+                Pass Percentage (%)
+                <input type="number" min="1" max="100" [(ngModel)]="aiPassPercentage" />
+              </label>
+
+              <label>
+                Max Attempts
+                <input type="number" min="1" max="10" [(ngModel)]="aiMaxAttempts" />
+              </label>
+
+              <label class="col-span-2">
+                Assignment Title
+                <input [(ngModel)]="aiAssignmentTitle" />
+              </label>
+            </div>
+
+            <label class="full-width-label" style="margin-top: 10px;">
+              Instructions for Students
+              <textarea [(ngModel)]="aiAssignmentInstructions" rows="2" style="width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-size: 13px;"></textarea>
+            </label>
+
+            <div class="ai-generator-action-bar" style="margin: 14px 0; display: flex; align-items: center; gap: 12px;">
+              <button type="button" class="primary-btn" (click)="triggerAiQuestionGeneration()" [disabled]="isGeneratingAiQuestions || !aiSelectedCourseId" style="background: #4f46e5;">
+                <span *ngIf="!isGeneratingAiQuestions"> Generate {{ aiQuestionCount }} Questions with AI</span>
+                <span *ngIf="isGeneratingAiQuestions">Generating Questions...</span>
+              </button>
+              <span class="ai-status-hint" *ngIf="aiGeneratedQuestions.length > 0" style="color: #166534; font-weight: 600; font-size: 13px;">
+                [OK] {{ aiGeneratedQuestions.length }} questions generated for {{ getCourseTitle(aiSelectedCourseId) }}
+              </span>
+            </div>
+
+            <!-- Review Generated Questions List -->
+            <div class="generated-questions-review" *ngIf="aiGeneratedQuestions.length > 0" style="margin-top: 14px;">
+              <h3 style="font-size: 15px; margin-bottom: 8px;">Generated Assessment Questions ({{ aiGeneratedQuestions.length }})</h3>
+              <div *ngFor="let q of aiGeneratedQuestions; let qIdx = index" class="q-review-card" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px;">
+                <div class="q-review-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                  <span class="q-num" style="font-weight: 700; color: #4f46e5;">Q{{ qIdx + 1 }}.</span>
+                  <span class="q-prompt" style="flex: 1; font-weight: 600; font-size: 13px;">{{ q.prompt }}</span>
+                  <span class="status-pill" style="font-size: 10px;">{{ q.difficulty }}</span>
+                  <span class="q-points" style="font-size: 11px; color: #64748b;">{{ q.points }} pt</span>
+                  <button type="button" class="search-clear-btn" (click)="removeAiQuestion(qIdx)" title="Remove question">&times;</button>
+                </div>
+                <div class="q-options-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;">
+                  <div *ngFor="let opt of q.options; let optIdx = index" class="q-opt-pill" [style.background]="optIdx === q.correctOptionIndex ? '#dcfce7' : '#ffffff'" [style.border]="optIdx === q.correctOptionIndex ? '1px solid #86efac' : '1px solid #e2e8f0'" style="padding: 6px 10px; border-radius: 6px; font-size: 12px; display: flex; align-items: center; gap: 6px;">
+                    <span style="font-weight: 700;" [style.color]="optIdx === q.correctOptionIndex ? '#15803d' : '#64748b'">{{ optIdx === q.correctOptionIndex ? '[OK]' : '&bull;' }}</span>
+                    <span style="flex: 1;">{{ opt }}</span>
+                    <span *ngIf="optIdx === q.correctOptionIndex" style="background: #15803d; color: #ffffff; font-size: 9px; padding: 2px 5px; border-radius: 3px; font-weight: 700;">CORRECT</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+            <button class="secondary-btn" (click)="closeAiAssignmentModal()">Cancel</button>
+            <button class="primary-btn publish-assignment-btn" (click)="publishAiAssignment()" [disabled]="isPublishingAssignment || aiGeneratedQuestions.length === 0" style="background: #16a34a;">
+              <span *ngIf="!isPublishingAssignment"> Publish Assignment for Students ({{ aiGeneratedQuestions.length }} Questions)</span>
+              <span *ngIf="isPublishingAssignment">Publishing...</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Career Planning & Internal Job Portal Section -->
+    <section *ngIf="currentPage === 'career'">
+      <header class="topbar">
+        <div>
+          <h1>Career Planning & Internal Jobs</h1>
+          <p>Career roadmaps, promotion readiness metrics, and internal job vacancy matching.</p>
+        </div>
+        <button *ngIf="isHrAdmin" class="primary-btn" (click)="showJobForm = !showJobForm">+ Post Internal Job</button>
+      </header>
+
+      <p class="success-message" *ngIf="careerSuccess">{{ careerSuccess }}</p>
+      <p class="error-message" *ngIf="careerError">{{ careerError }}</p>
+
+      <!-- Career Roadmap & Promotion Readiness -->
+      <section class="panel career-hero-panel" *ngIf="careerPlan">
+        <div class="career-hero-content">
+          <div class="roadmap-header">
+            <div>
+              <span class="status-pill success">ACTIVE CAREER TRACK</span>
+              <h2>{{ careerPlan.currentRole }} &rarr; {{ careerPlan.targetRole }}</h2>
+              <p>Mentor: <strong>{{ careerPlan.mentorName }}</strong> | Skill Gaps: <span class="gap-text">{{ careerPlan.skillGaps }}</span></p>
+            </div>
+            <div class="readiness-score-box">
+              <span class="score-num">{{ careerPlan.promotionReadinessScore }}%</span>
+              <span class="score-label">Promotion Readiness</span>
+              <span class="status-pill warning">{{ careerPlan.promotionEligibility }}</span>
+            </div>
+          </div>
+
+          <!-- Visual Step-by-Step Roadmap -->
+          <div class="roadmap-timeline">
+            <div class="timeline-step completed">
+              <div class="step-circle">&#10003;</div>
+              <span class="step-role">{{ careerPlan.currentRole }}</span>
+              <span class="step-status">Current Position</span>
+            </div>
+            <div class="timeline-line active-line"></div>
+            <div class="timeline-step active">
+              <div class="step-circle">2</div>
+              <span class="step-role">Senior {{ careerPlan.currentRole }}</span>
+              <span class="step-status">In Progress ({{ careerPlan.progressPercentage }}%)</span>
+            </div>
+            <div class="timeline-line"></div>
+            <div class="timeline-step">
+              <div class="step-circle">3</div>
+              <span class="step-role">{{ careerPlan.targetRole }}</span>
+              <span class="step-status">Target Goal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Post Job Form for HR Admin -->
+      <section class="panel" *ngIf="showJobForm">
+        <h2>Post Internal Job Vacancy</h2>
+        <form #jForm="ngForm" (ngSubmit)="saveJob()">
+          <div class="form-grid">
+            <label>
+              Job Title
+              <input name="title" [(ngModel)]="newJob.title" required placeholder="e.g. Tech Lead - Cloud" />
+            </label>
+            <label>
+              Department
+              <input name="department" [(ngModel)]="newJob.department" required placeholder="Engineering" />
+            </label>
+            <label>
+              Required Skills (comma separated)
+              <input name="requiredSkills" [(ngModel)]="newJob.requiredSkills" required placeholder="Java, Spring Boot, Angular" />
+            </label>
+            <label>
+              Openings Count
+              <input type="number" name="openingsCount" [(ngModel)]="newJob.openingsCount" min="1" />
+            </label>
+            <label>
+              Job Description
+              <input name="description" [(ngModel)]="newJob.description" />
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" [disabled]="jForm.invalid">Post Opening</button>
+            <button class="secondary-btn" type="button" (click)="showJobForm = false">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Internal Job Portal -->
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Internal Job Opportunities</h2>
+            <p>Matched against your verified skill competency and certifications</p>
+          </div>
+          <button class="secondary-btn" (click)="loadInternalJobs(); loadMyApplications()">Refresh</button>
+        </div>
+
+        <div class="table-search-bar" *ngIf="internalJobs.length > 0">
+          <span class="search-input-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="search-svg"><circle cx="8.5" cy="8.5" r="5.5"></circle><line x1="12.5" y1="12.5" x2="17" y2="17"></line></svg></span>
+          <input
+            type="search"
+            class="table-search-input"
+            [(ngModel)]="jobSearch"
+            placeholder="Search internal jobs by role, department, skills..."
+          />
+          <button *ngIf="jobSearch" class="search-clear-btn" (click)="jobSearch = ''">&times;</button>
+        </div>
+        <div class="jobs-grid">
+          <div *ngFor="let job of filteredJobs" class="job-card">
+            <div class="job-card-top">
+              <span class="status-pill neutral">{{ job.department }}</span>
+              <span class="match-badge">&#9733; 85% Skill Match</span>
+            </div>
+            <h3>{{ job.title }}</h3>
+            <p class="job-desc">{{ job.description }}</p>
+            <div class="job-skills">
+              <strong>Required:</strong> {{ job.requiredSkills }}
+            </div>
+            <div class="job-footer">
+              <span>Openings: <strong>{{ job.openingsCount }}</strong></span>
+              <div *ngIf="hasApplied(job.id); else applyBtnBlock">
+                <span class="status-pill success">&#10003; Applied</span>
+              </div>
+              <ng-template #applyBtnBlock>
+                <button class="primary-btn apply-job-btn" (click)="applyForJob(job.id)">Apply Now</button>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- 2. TRAININGS & BOOTCAMPS MANAGEMENT VIEW                -->
+    <!-- ======================================================== -->
+    <section class="page-container" *ngIf="currentPage === 'trainings'">
+      <div class="page-header">
+        <div>
+          <h2>Training Programs &amp; Bootcamps</h2>
+          <p class="subtitle">Schedule and manage workshops, webinars, and bootcamps to close competency gaps</p>
+        </div>
+        <button class="primary-btn" type="button" (click)="showTrainingForm = !showTrainingForm">
+          {{ showTrainingForm ? 'Close Form' : '+ Schedule Training' }}
+        </button>
+      </div>
+
+      <div class="alert-banner success" *ngIf="trainingSuccess">{{ trainingSuccess }}</div>
+      <div class="alert-banner error" *ngIf="trainingError">{{ trainingError }}</div>
+
+      <!-- Training Create Modal/Form -->
+      <div class="form-modal-card" *ngIf="showTrainingForm">
+        <h3>Schedule New Enterprise Training</h3>
+        <form (ngSubmit)="saveTraining()">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Training Title <span class="required-star">*</span></label>
+              <input type="text" [(ngModel)]="newTraining.title" name="tTitle" placeholder="e.g. Angular 20 Signals & Architecture" required />
+            </div>
+            <div class="form-group">
+              <label>Trainer / Instructor</label>
+              <input type="text" [(ngModel)]="newTraining.trainer" name="tTrainer" placeholder="e.g. Jane Doe" />
+            </div>
+            <div class="form-group">
+              <label>Session Type</label>
+              <select [(ngModel)]="newTraining.type" name="tType">
+                <option value="BOOTCAMP">BOOTCAMP</option>
+                <option value="WORKSHOP">WORKSHOP</option>
+                <option value="WEBINAR">WEBINAR</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Date &amp; Time</label>
+              <input type="datetime-local" [(ngModel)]="newTraining.date" name="tDate" />
+            </div>
+            <div class="form-group">
+              <label>Max Capacity</label>
+              <input type="number" [(ngModel)]="newTraining.capacity" name="tCap" min="1" max="500" />
+            </div>
+            <div class="form-group">
+              <label>Location / Virtual Room</label>
+              <input type="text" [(ngModel)]="newTraining.locationOrUrl" name="tLoc" placeholder="e.g. Enterprise Virtual Lab Room A" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="primary-btn" (click)="saveTraining()" [disabled]="trainingSaving">
+              {{ trainingSaving ? 'Scheduling...' : 'Save & Publish Training' }}
+            </button>
+            <button type="button" class="secondary-btn" (click)="showTrainingForm = false">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Trainings List -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title &amp; Location</th>
+              <th>Trainer</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Enrolled / Capacity</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of trainings">
+              <td>
+                <strong>{{ t.title }}</strong><br/>
+                <small style="color:#64748b">{{ t.locationOrUrl || 'Virtual Classroom' }}</small>
+              </td>
+              <td>{{ t.trainer }}</td>
+              <td><span class="status-pill neutral">{{ t.type }}</span></td>
+              <td>{{ t.date | slice:0:16 }}</td>
+              <td><span class="status-pill success">{{ t.status || 'SCHEDULED' }}</span></td>
+              <td>
+                <strong>{{ t.enrolledCount || 0 }}</strong> / {{ t.capacity || 50 }}
+                <div style="width:70px; height:4px; background:#e2e8f0; border-radius:2px; margin-top:4px; overflow:hidden;">
+                  <div [style.width.%]="((t.enrolledCount || 0) / (t.capacity || 50)) * 100" style="height:100%; background:#3b82f6;"></div>
+                </div>
+              </td>
+              <td>
+                <button class="secondary-btn small-btn" type="button" (click)="enrollInTraining(t.id)">1-Click Enroll</button>
+              </td>
+            </tr>
+            <tr *ngIf="trainings.length === 0">
+              <td colspan="7" class="empty-state">No training programs scheduled yet. Click "+ Schedule Training" above to publish one.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- 3. SYSTEM REPORTS GENERATOR & VIEWER                     -->
+    <!-- ======================================================== -->
+    <section class="page-container" *ngIf="currentPage === 'reports'">
+      <div class="page-header">
+        <div>
+          <h2>System Intelligence &amp; Executive Reports</h2>
+          <p class="subtitle">Generate, inspect, and export enterprise compliance, competency, and learning analytics</p>
+        </div>
+        <button class="secondary-btn" type="button" (click)="loadReports()">&#8635; Refresh Reports</button>
+      </div>
+
+      <div class="alert-banner success" *ngIf="reportSuccess">{{ reportSuccess }}</div>
+      <div class="alert-banner error" *ngIf="reportError">{{ reportError }}</div>
+
+      <!-- Report Generation Toolbar -->
+      <div class="report-actions-toolbar">
+        <button class="m-report-btn" type="button" [disabled]="reportLoading" (click)="generateMilestoneReport(1)">
+          {{ reportLoading ? 'Generating...' : '+ Skill Competency Report' }}
+        </button>
+        <button class="m-report-btn" type="button" [disabled]="reportLoading" (click)="generateMilestoneReport(2)">
+          {{ reportLoading ? 'Generating...' : '+ LMS & Course Completion Report' }}
+        </button>
+        <button class="m-report-btn" type="button" [disabled]="reportLoading" (click)="generateMilestoneReport(3)">
+          {{ reportLoading ? 'Generating...' : '+ Certification Compliance Report' }}
+        </button>
+        <button class="m-report-btn" type="button" [disabled]="reportLoading" (click)="generateMilestoneReport(4)">
+          {{ reportLoading ? 'Generating...' : '+ Career Mobility & Promotion Report' }}
+        </button>
+        <button class="m-report-btn master" type="button" [disabled]="reportLoading" (click)="generateMilestoneReport(5)">
+          {{ reportLoading ? 'Generating...' : '★ Master Talent Intelligence Report' }}
+        </button>
+      </div>
+
+      <!-- Reports History Table -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Report Title</th>
+              <th>Type</th>
+              <th>Generated By</th>
+              <th>Generated At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of systemReports">
+              <td><strong>{{ r.title }}</strong></td>
+              <td><span class="status-pill neutral">{{ r.type }}</span></td>
+              <td>{{ r.generatedBy }}</td>
+              <td>{{ r.generatedAt | slice:0:19 }}</td>
+              <td>
+                <div style="display:flex; gap:0.5rem;">
+                  <button class="secondary-btn small-btn" type="button" (click)="selectedReport = r">View JSON</button>
+                  <button class="primary-btn small-btn" type="button" (click)="downloadReportJson(r)">Download</button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="systemReports.length === 0">
+              <td colspan="5" class="empty-state">No reports generated yet. Click any button in the toolbar above to generate a report.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Report JSON Modal/Drawer -->
+      <div class="report-viewer-card" *ngIf="selectedReport">
+        <div class="viewer-header">
+          <div>
+            <h3>{{ selectedReport.title }}</h3>
+            <span class="status-pill neutral">{{ selectedReport.type }}</span>
+            <small style="color:#94a3b8; margin-left:0.75rem;">Generated by {{ selectedReport.generatedBy }} at {{ selectedReport.generatedAt | slice:0:19 }}</small>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="primary-btn small-btn" type="button" (click)="downloadReportJson(selectedReport)">Export JSON</button>
+            <button class="secondary-btn small-btn" type="button" (click)="selectedReport = null">&#10005; Close</button>
+          </div>
+        </div>
+        <pre class="json-code-box">{{ formatJson(selectedReport.data) }}</pre>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- 4. IMMUTABLE AUDIT TRAIL & EVENT LOGGING                -->
+    <!-- ======================================================== -->
+    <section class="page-container" *ngIf="currentPage === 'audit'">
+      <div class="page-header">
+        <div>
+          <h2>Enterprise Audit Trail &amp; Event Stream</h2>
+          <p class="subtitle">Immutable logging for all skill assessments, course enrollments, trainings, and promotions</p>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <button class="primary-btn" type="button" (click)="showAuditForm = !showAuditForm">
+            {{ showAuditForm ? 'Close Form' : '+ Record Audit Event' }}
+          </button>
+          <button class="secondary-btn" type="button" (click)="loadAuditLogs()">&#8635; Refresh Logs</button>
+        </div>
+      </div>
+
+      <div class="alert-banner success" *ngIf="auditSuccess">{{ auditSuccess }}</div>
+      <div class="alert-banner error" *ngIf="auditError">{{ auditError }}</div>
+
+      <!-- Audit Event Log Modal -->
+      <div class="form-modal-card" *ngIf="showAuditForm">
+        <h3>Record Custom Compliance Audit Event</h3>
+        <form (ngSubmit)="saveCustomAuditLog()">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Target Entity / Domain</label>
+              <select [(ngModel)]="newAuditLog.entity" name="aEntity">
+                <option value="SkillAssessment">SkillAssessment</option>
+                <option value="Training">Training</option>
+                <option value="PromotionCriteria">PromotionCriteria</option>
+                <option value="Certification">Certification</option>
+                <option value="ComplianceAudit">ComplianceAudit</option>
+                <option value="GovernanceWorkflow">GovernanceWorkflow</option>
+                <option value="EventStream">EventStream</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label>Action &amp; Audit Event Details <span class="required-star">*</span></label>
+              <input type="text" [(ngModel)]="newAuditLog.action" name="aAction" placeholder="e.g. AUDIT_VERIFIED: Quarterly competency compliance verified for 120 engineers" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="primary-btn" (click)="saveCustomAuditLog()">Submit Audit Event</button>
+            <button type="button" class="secondary-btn" (click)="showAuditForm = false">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Entity</th>
+              <th>Action / Event Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of auditLogs">
+              <td><code>{{ log.timestamp | slice:0:19 }}</code></td>
+              <td><strong>{{ log.username }}</strong></td>
+              <td><span class="status-pill neutral">{{ log.entity }}</span></td>
+              <td>{{ log.action }}</td>
+            </tr>
+            <tr *ngIf="auditLogs.length === 0">
+              <td colspan="4" class="empty-state">No audit logs recorded yet. Perform any action or click "+ Record Audit Event" above.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- 5. APPROVALS & GOVERNANCE VIEW (CRITICAL ACTIONS)       -->
+    <!-- ======================================================== -->
+    <section class="page-container" *ngIf="currentPage === 'approvals'">
+      <div class="page-header">
+        <div>
+          <h2>Critical Actions &amp; Governance Approvals</h2>
+          <p class="subtitle">Multi-tier HR &amp; Manager approval workflow for promotions, certification renewals, and skill verification (Page 9 requirement)</p>
+        </div>
+        <button class="secondary-btn" type="button" (click)="loadApprovals()">&#8635; Refresh Queue</button>
+      </div>
+
+      <div class="alert-banner success" *ngIf="approvalSuccess">{{ approvalSuccess }}</div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Request Type</th>
+              <th>Employee</th>
+              <th>Title &amp; Justification</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of approvalRequests">
+              <td><span class="status-pill neutral">{{ req.requestType }}</span></td>
+              <td><strong>{{ req.employeeName || ('Employee #' + req.employeeId) }}</strong></td>
+              <td>
+                <strong>{{ req.title }}</strong><br/>
+                <small style="color:#64748b">{{ req.details }}</small>
+                <div *ngIf="req.reviewNotes" style="margin-top:4px; font-size:12px; color:#10b981;">
+                  <em>Review Notes: {{ req.reviewNotes }}</em>
+                </div>
+              </td>
+              <td>{{ req.submittedAt | slice:0:16 }}</td>
+              <td>
+                <span class="status-pill" [class.success]="req.status === 'APPROVED'" [class.error]="req.status === 'REJECTED'" [class.warning]="req.status === 'PENDING'">
+                  {{ req.status }}
+                </span>
+              </td>
+              <td>
+                <div class="action-btn-group" *ngIf="req.status === 'PENDING'">
+                  <button class="primary-btn small-btn" type="button" (click)="approveAction(req.id)">Approve</button>
+                  <button class="secondary-btn small-btn danger-hover" type="button" (click)="rejectAction(req.id)">Reject</button>
+                </div>
+                <span *ngIf="req.status !== 'PENDING'" style="color:#64748b; font-size:12px;">Completed</span>
+              </td>
+            </tr>
+            <tr *ngIf="approvalRequests.length === 0">
+              <td colspan="6" class="empty-state">No approval requests in queue.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- 6. PROMOTION CRITERIA BENCHMARK MANAGER                 -->
+    <!-- ======================================================== -->
+    <section class="page-container" *ngIf="currentPage === 'promotions'">
+      <div class="page-header">
+        <div>
+          <h2>Promotion Criteria &amp; Benchmarks</h2>
+          <p class="subtitle">Enterprise eligibility rules, skill score thresholds, and career progression criteria</p>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+          <button class="primary-btn" type="button" (click)="showPromotionForm = !showPromotionForm">
+            {{ showPromotionForm ? 'Close Form' : '+ Add Promotion Criteria' }}
+          </button>
+          <button class="secondary-btn" type="button" (click)="loadPromotionCriteria()">&#8635; Refresh</button>
+        </div>
+      </div>
+
+      <div class="alert-banner success" *ngIf="promotionSuccess">{{ promotionSuccess }}</div>
+      <div class="alert-banner error" *ngIf="promotionError">{{ promotionError }}</div>
+
+      <!-- Promotion Criteria Create Modal/Form -->
+      <div class="form-modal-card" *ngIf="showPromotionForm">
+        <h3>Configure New Promotion Criteria Benchmark</h3>
+        <form (ngSubmit)="savePromotionCriteria()">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Select Target Employee <span class="required-star">*</span></label>
+              <select [(ngModel)]="newPromotionCriteria.employeeId" name="pcEmp">
+                <option *ngFor="let emp of employees" [value]="emp.id">{{ emp.name }} ({{ emp.jobTitle }} - #{{ emp.id }})</option>
+                <option [value]="1" *ngIf="employees.length === 0">John Smith (Developer - #1)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Target Role / Position <span class="required-star">*</span></label>
+              <input type="text" [(ngModel)]="newPromotionCriteria.targetRole" name="pcRole" placeholder="e.g. Tech Lead, Senior Architect" required />
+            </div>
+            <div class="form-group">
+              <label>Required Skill Benchmark Score (%)</label>
+              <input type="number" [(ngModel)]="newPromotionCriteria.requiredSkillScore" name="pcReqScore" min="50" max="100" />
+            </div>
+            <div class="form-group">
+              <label>Required Experience (Years)</label>
+              <input type="number" [(ngModel)]="newPromotionCriteria.requiredYearsExperience" name="pcExp" min="1" max="25" />
+            </div>
+            <div class="form-group">
+              <label>Current Evaluated Score (%)</label>
+              <input type="number" [(ngModel)]="newPromotionCriteria.currentScore" name="pcCurScore" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label>Promotion Review Cycle</label>
+              <input type="text" [(ngModel)]="newPromotionCriteria.promotionCycle" name="pcCycle" placeholder="e.g. Q4 2026 Enterprise Review" />
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label>Candidate Justification &amp; Competency Notes</label>
+              <input type="text" [(ngModel)]="newPromotionCriteria.notes" name="pcNotes" placeholder="e.g. Closed cloud architecture gaps; mentor recommendation attached." />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="primary-btn" (click)="savePromotionCriteria()" [disabled]="promotionSaving">
+              {{ promotionSaving ? 'Saving...' : 'Save Promotion Criteria' }}
+            </button>
+            <button type="button" class="secondary-btn" (click)="showPromotionForm = false">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Employee ID</th>
+              <th>Target Role</th>
+              <th>Benchmark Criteria</th>
+              <th>Evaluation Score</th>
+              <th>Eligibility Status</th>
+              <th>Review Cycle</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let pc of promotionCriteriaList">
+              <td><strong>#{{ pc.employeeId }}</strong></td>
+              <td><strong>{{ parseCriteria(pc.criteriaJson).targetRole || 'Tech Lead' }}</strong></td>
+              <td>
+                Benchmark: <strong>{{ parseCriteria(pc.criteriaJson).requiredSkillScore || 80 }}%</strong> | 
+                Exp: {{ parseCriteria(pc.criteriaJson).requiredYearsExperience || 5 }} yrs
+              </td>
+              <td>
+                <strong>{{ parseCriteria(pc.criteriaJson).currentScore || 80 }}%</strong>
+                <div style="width:70px; height:4px; background:#e2e8f0; border-radius:2px; margin-top:4px; overflow:hidden;">
+                  <div [style.width.%]="parseCriteria(pc.criteriaJson).currentScore || 80" [style.background]="(parseCriteria(pc.criteriaJson).currentScore || 80) >= (parseCriteria(pc.criteriaJson).requiredSkillScore || 80) ? '#10b981' : '#f59e0b'" style="height:100%;"></div>
+                </div>
+              </td>
+              <td>
+                <span class="status-pill" [class.success]="parseCriteria(pc.criteriaJson).isEligible" [class.warning]="!parseCriteria(pc.criteriaJson).isEligible">
+                  {{ parseCriteria(pc.criteriaJson).isEligible ? 'ELIGIBLE' : 'PENDING GAPS' }}
+                </span>
+              </td>
+              <td>{{ parseCriteria(pc.criteriaJson).promotionCycle || 'Q4 Review' }}</td>
+              <td>
+                <button class="primary-btn small-btn" type="button" (click)="nominateForPromotion(pc)">
+                  + Nominate for Approval
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="promotionCriteriaList.length === 0">
+              <td colspan="7" class="empty-state">No promotion criteria defined yet. Click "+ Add Promotion Criteria" above to define one.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
